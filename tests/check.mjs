@@ -542,7 +542,7 @@ assert.equal(get('review-preview-image').src, 'images/link-explanations/20.png')
 assert.equal(get('review-preview').dataset.scrollable, 'true');
 assert.equal(get('review-preview-media').tabIndex, 0);
 get('toggle-review-explanation').emit('click');
-assert.equal(get('review-preview-image').src, 'images/link-20.jpg');
+assert.equal(get('review-preview-image').src, 'images/link-20-v2.jpg');
 assert.equal(get('review-preview').dataset.scrollable, 'false');
 for (let number = 1; number <= 20; number++) {
   const filename = `../docs/images/link-explanations/${String(number).padStart(2, '0')}.png`;
