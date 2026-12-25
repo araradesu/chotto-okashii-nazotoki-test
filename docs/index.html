@@ -222,6 +222,9 @@
     .review-preview { width: min(calc(100% - 24px), 640px); padding: clamp(12px, 3vw, 22px); }
     .review-preview h2 { margin: 0 0 10px; font-size: 1rem; }
     .review-preview img { display: block; width: auto; max-width: 100%; height: auto; max-height: min(62dvh, 540px); margin: 0 auto 14px; object-fit: contain; }
+    .review-preview[data-scrollable="true"] { width: min(calc(100% - 24px), 960px); }
+    .review-preview[data-scrollable="true"] .review-preview-media { max-height: 65dvh; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 14px; }
+    .review-preview[data-scrollable="true"] img { max-height: none; margin-bottom: 0; }
     .review-preview-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
     #open-question-gallery { width: 100%; margin-top: 8px; }
     .question-gallery { width: min(calc(100% - 24px), 960px); padding: clamp(12px, 3vw, 24px); }
@@ -451,7 +454,9 @@
     </dialog>
     <dialog class="details review-preview" id="review-preview" aria-labelledby="review-preview-title">
       <h2 id="review-preview-title"></h2>
-      <img id="review-preview-image" alt="">
+      <div class="review-preview-media" id="review-preview-media">
+        <img id="review-preview-image" alt="">
+      </div>
       <div class="review-preview-actions">
         <button type="button" class="plain" id="close-review-preview" autofocus>閉じる</button>
         <button type="button" class="plain" id="toggle-review-explanation">解説を見る</button>
@@ -803,7 +808,7 @@
       }
     ];
 
-    const linkPreview = window.location?.search === '?exam=link';
+    const linkPreview = window.location?.pathname?.startsWith('/chotto-okashii-nazotoki-test/') || window.location?.search === '?exam=link';
     if (linkPreview) {
       const suppliedQuestions = [
         { points: 2, answers: ['かめ', '亀', '甕', '瓶', '洋犬'] },
@@ -843,6 +848,7 @@
           return {
             number,
             image: `images/link-${String(number).padStart(2, '0')}.jpg`,
+            explanationImage: `images/link-explanations/${String(number).padStart(2, '0')}.png`,
             alt: `Link 第${number}問の問題画像`,
             points,
             answers,
@@ -1433,6 +1439,11 @@
     function showPreviewImage(showExplanation) {
       const image = get('review-preview-image');
       image.alt = showExplanation ? `第${previewQuestion.number}問の解説` : previewQuestion.alt ?? '';
+      const scrollable = showExplanation && Boolean(previewQuestion.explanationImage);
+      const media = get('review-preview-media');
+      questionPreview.dataset.scrollable = String(scrollable);
+      media.tabIndex = scrollable ? 0 : -1;
+      media.scrollTop = 0;
       image.src = showExplanation ? previewExplanation : previewQuestion.image;
       previewToggle.textContent = showExplanation ? '問題を見る' : '解説を見る';
     }
@@ -1440,7 +1451,7 @@
     function openQuestionPreview(exam, index) {
       const number = index + 1;
       previewQuestion = { ...exam.questions[index], number };
-      previewExplanation = exam.explanationDirectory ? `${exam.explanationDirectory}/speed-${pad(number)}.jpg` : '';
+      previewExplanation = previewQuestion.explanationImage ?? (exam.explanationDirectory ? `${exam.explanationDirectory}/speed-${pad(number)}.jpg` : '');
       if (previewExplanation && previewQuestion.explanationVersion) {
         previewExplanation += `?v=${previewQuestion.explanationVersion}`;
       }
@@ -1474,7 +1485,8 @@
     const gallery = get('question-gallery');
     const galleryButton = get('open-question-gallery');
     function canReviewExam(exam) {
-      return Boolean(exam.explanationDirectory && (completedExams.has(exam.name) || readLastResult(exam.resultId ?? exam.name)));
+      const hasExplanations = exam.explanationDirectory || exam.questions?.some(question => question.explanationImage);
+      return Boolean(hasExplanations && (completedExams.has(exam.name) || readLastResult(exam.resultId ?? exam.name)));
     }
 
     get('open-overview').addEventListener('click', () => {
