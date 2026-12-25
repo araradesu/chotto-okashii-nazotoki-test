@@ -299,6 +299,19 @@ advance(1);
 assert.equal(get('exam-intro').hidden, true);
 assert.equal(get('session').inert, false);
 assert.equal(get('points-score').textContent, '100点');
+assert.equal(get('results').dataset.reveal, 'heading');
+assert.equal(get('score-roll').hidden, true);
+advance(150);
+assert.equal(get('results').dataset.reveal, 'rolling');
+assert.match(get('score-roll').textContent, /^\d+点$/);
+advance(1999);
+assert.equal(get('results').dataset.reveal, 'rolling');
+advance(1);
+assert.equal(get('results').dataset.reveal, 'impact');
+assert.equal(get('score-roll').hidden, true);
+advance(750);
+assert.equal(get('results').dataset.reveal, 'complete');
+
 assert.equal(get('share-participation').hidden, false);
 const participationUrl = new URL(get('share-participation').href);
 assert.equal(participationUrl.origin + participationUrl.pathname, 'https://twitter.com/intent/tweet');
@@ -497,4 +510,30 @@ assert.equal(get('results').hidden, true);
 advance(3000);
 assert.equal(get('points-score').textContent, '1点');
 assert.equal(get('answer-time').textContent, '1分30秒');
+// Open the unpublished Link preview and verify its free navigation and scoring.
+get('return').emit('click');
+window.location = { search: '?exam=link' };
+const linkContext = vm.createContext({
+  document, window, performance: { now: () => now }, Date: { now: () => now },
+  clearInterval(id) { intervals.delete(id); }
+});
+vm.runInContext(html.match(/<script>([\s\S]+)<\/script>/)[1], linkContext);
+assert.equal(get('detail-title').textContent, 'Link');
+assert.equal(get('duration').textContent, 30);
+assert.equal(get('total').textContent, 20);
+get('open-overview').emit('click');
+get('start').emit('click');
+advance(3000);
+assert.equal(get('timer').textContent, '30:00');
+assert.equal(questionButtons().length, 20);
+assert.equal(questionButtons()[2].disabled, false);
+questionButtons()[2].emit('click');
+assert.equal(get('question-image').src, 'images/link-03.jpg');
+assert.equal(get('question-title').textContent, '第3問');
+questionButtons()[0].emit('click');
+assert.equal(get('question-title').textContent, '第1問');
+assert.equal(vm.runInContext('attempt.exam.questions.reduce((sum, question) => sum + question.points, 0)', linkContext), 100);
+for (const [index, answer] of ['甕', '茸', '布'].entries()) {
+  assert.ok(vm.runInContext(`attempt.exam.questions[${index}].answers.includes('${answer}')`, linkContext));
+}
 console.log('Pass: card selection, pointer and keyboard handling, central snap state, content synchronization, answer retention, scoring, forward-only navigation, and timed submission.');
