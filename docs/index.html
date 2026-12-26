@@ -146,7 +146,7 @@
     .question-link { overflow: clip; }
     .question-link .question-number { position: relative; isolation: isolate; text-align: center; padding-inline: .15em; transition: color 250ms ease; }
     .question-link .question-number::before {
-      content: ''; position: absolute; z-index: -1; inset: -2rem 0 -.48em;
+      content: ''; position: absolute; z-index: -1; inset: -2rem 0 -.68em;
       background: var(--bookmark-color); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
       opacity: 0; transform: translateY(-125%); transition: transform 250ms ease-out, opacity 250ms ease;
     }
@@ -346,7 +346,7 @@
       <li>試験が開始すると制限時間の計測が始まります。</li>
       <li>試験中にタブを閉じた場合、進行内容は保存されません。</li>
     </ul>
-    <img class="rules-screen-guide" src="images/exam-screen-guide.png" width="1093" height="570" alt="試験画面の見方。左上に試験タイトル、右上に残り時間、中央に問題画像、下に解答欄、右側に問題一覧があります。">
+    <img class="rules-screen-guide" src="images/exam-screen-guide.png?v=2" width="1118" height="502" alt="試験画面の見方。左上に試験タイトル、右上に残り時間、中央に問題画像、下に解答欄とブックマークボタン、右側に問題一覧があります。">
     <p class="rules-note">※問題にお絵描きが出来る機能はありません。</p>
   </dialog>
   <main class="shell">
@@ -855,12 +855,11 @@
       ];
       exams[1] = {
         name: 'Link', cardPattern: 'network', tag: '全部繋がってる', resultId: 'Link-preview',
-        color: '#e5efe7', line: '#aec7b5', minutes: 30, total: suppliedQuestions.length,
+        color: '#e5efe7', line: '#aec7b5', minutes: 25, total: suppliedQuestions.length,
         shareOpening: '全問題が繋がってる試験「Link」を受験した！',
-        shareUrl: 'https://araradesu.github.io/chotto-okashii-nazotoki-test/',
         description: 'この試験で出題されるすべての問題は、解き明かすために「他の問題の情報」が必要です。',
         rules: [
-          '試験時間は30分、問題は全20問です。',
+          '試験時間は25分、問題は全20問です。',
           '１問の配点は、難易度によって2点～8点の傾斜配点となっています。',
           '色を識別する必要のある問題が出題されます。',
         ],
@@ -951,7 +950,7 @@
       stage.append(card);
       return card;
     });
-    let selected = linkPreview ? 1 : 0;
+    let selected = linkPreview && window.location?.search !== '?exam=speed' ? 1 : 0;
     let gesture;
     let attempt;
 
@@ -1392,24 +1391,33 @@
       shareResult.hidden = !official;
       if (official) {
         const examName = attempt.exam.name;
-        const postLink = lines => {
+        const opening = attempt.exam.shareOpening ?? `時間が短すぎる試験「${examName}」を受験した！`;
+        const shareBase = 'https://araradesu.github.io/chotto-okashii-nazotoki-test/';
+        const examSlug = examName.toLowerCase();
+        const rankSlug = rank.normalize('NFKC').replace('準', 'pre-').replace('級', '');
+        const postLink = (lines, page) => {
           const hashtag = '#ちょっとおかしい謎解き模擬試験';
           const post = [
-            ...(attempt.exam.shareOpening ? [lines[0], hashtag, ...lines.slice(1)] : [hashtag, ...lines]),
+            hashtag,
+            opening,
+            ...lines,
             '',
             '受験はコチラから↓',
-            attempt.exam.shareUrl ?? 'https://araradesu.github.io/chotto-okashii-nazotoki/',
+            shareBase + page,
           ].join('\n');
           return `https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}`;
         };
-        shareParticipation.href = postLink([attempt.exam.shareOpening ?? `時間が短すぎる検定「${examName}」を受験した！`]);
+        if (examSlug === 'speed' || examSlug === 'link') {
+          shareParticipation.href = postLink([], examSlug === 'speed' ? 'share/speed/participation.html' : '?exam=link');
+        } else {
+          shareParticipation.href = postLink([], '');
+        }
         shareResult.href = postLink([
-          attempt.exam.shareOpening ?? `時間が短すぎる試験「${examName}」を受験した！`,
           '',
           '＜受験結果＞',
           `得点：${score}点`,
           `【${rank}】認定！`,
-        ]);
+        ], ['speed', 'link'].includes(examSlug) ? `share/${examSlug}/${rankSlug}.html` : '');
       }
       const rankLabel = get('rank-label');
       rankLabel.dataset.rank = rank;

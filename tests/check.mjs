@@ -316,10 +316,10 @@ assert.equal(get('share-participation').hidden, false);
 const participationUrl = new URL(get('share-participation').href);
 assert.equal(participationUrl.origin + participationUrl.pathname, 'https://twitter.com/intent/tweet');
 assert.equal(participationUrl.searchParams.get('text'), `#ちょっとおかしい謎解き模擬試験
-時間が短すぎる検定「Speed」を受験した！
+時間が短すぎる試験「Speed」を受験した！
 
 受験はコチラから↓
-https://araradesu.github.io/chotto-okashii-nazotoki/`);
+https://araradesu.github.io/chotto-okashii-nazotoki-test/share/speed/participation.html`);
 assert.equal(get('share-result').hidden, false);
 const shareUrl = new URL(get('share-result').href);
 assert.equal(shareUrl.origin + shareUrl.pathname, 'https://twitter.com/intent/tweet');
@@ -331,7 +331,7 @@ assert.equal(shareUrl.searchParams.get('text'), `#ちょっとおかしい謎解
 【１級】認定！
 
 受験はコチラから↓
-https://araradesu.github.io/chotto-okashii-nazotoki/`);
+https://araradesu.github.io/chotto-okashii-nazotoki-test/share/speed/1.html`);
 assert.equal(get('rank-number').textContent, '1');
 assert.equal(get('rank-prefix').textContent, '');
 assert.equal(get('rank-label').dataset.rank, '１級');
@@ -519,12 +519,12 @@ const linkContext = vm.createContext({
 });
 vm.runInContext(html.match(/<script>([\s\S]+)<\/script>/)[1], linkContext);
 assert.equal(get('detail-title').textContent, 'Link');
-assert.equal(get('duration').textContent, 30);
+assert.equal(get('duration').textContent, 25);
 assert.equal(get('total').textContent, 20);
 get('open-overview').emit('click');
 get('start').emit('click');
 advance(3000);
-assert.equal(get('timer').textContent, '30:00');
+assert.equal(get('timer').textContent, '25:00');
 assert.equal(questionButtons().length, 20);
 assert.equal(questionButtons()[2].disabled, false);
 questionButtons()[2].emit('click');
