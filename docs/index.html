@@ -1407,17 +1407,14 @@
           ].join('\n');
           return `https://twitter.com/intent/tweet?text=${encodeURIComponent(post)}`;
         };
-        if (examSlug === 'speed' || examSlug === 'link') {
-          shareParticipation.href = postLink([], examSlug === 'speed' ? 'share/speed/participation.html' : '?exam=link');
-        } else {
-          shareParticipation.href = postLink([], '');
-        }
+        const hasCards = ['speed', 'link'].includes(examSlug);
+        shareParticipation.href = postLink([], hasCards ? `share/${examSlug}/participation.html` : '');
         shareResult.href = postLink([
           '',
           '＜受験結果＞',
           `得点：${score}点`,
           `【${rank}】認定！`,
-        ], ['speed', 'link'].includes(examSlug) ? `share/${examSlug}/${rankSlug}.html` : '');
+        ], hasCards ? `share/${examSlug}/${rankSlug}.html` : '');
       }
       const rankLabel = get('rank-label');
       rankLabel.dataset.rank = rank;
