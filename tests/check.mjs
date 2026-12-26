@@ -536,6 +536,17 @@ assert.equal(vm.runInContext('attempt.exam.questions.reduce((sum, question) => s
 for (const [index, answer] of ['甕', '茸', '布'].entries()) {
   assert.ok(vm.runInContext(`attempt.exam.questions[${index}].answers.includes('${answer}')`, linkContext));
 }
+const bookmarkButton = get('question-bookmark');
+bookmarkButton.emit('click');
+assert.equal(bookmarkButton.attributes.get('aria-pressed'), 'true');
+assert.equal(questionButtons()[0].attributes.get('data-bookmarked'), 'true');
+assert.match(questionButtons()[0].attributes.get('aria-label'), /ブックマーク済み/);
+questionButtons()[2].emit('click');
+assert.equal(bookmarkButton.attributes.get('aria-pressed'), 'false');
+questionButtons()[0].emit('click');
+assert.equal(bookmarkButton.attributes.get('aria-pressed'), 'true');
+bookmarkButton.emit('click');
+assert.equal(questionButtons()[0].attributes.get('data-bookmarked'), 'false');
 vm.runInContext('openQuestionPreview(attempt.exam, 19)', linkContext);
 get('toggle-review-explanation').emit('click');
 assert.equal(get('review-preview-image').src, 'images/link-explanations/20.png');

@@ -141,6 +141,23 @@
     .question-link[aria-current="step"] .question-number { color: #365a48; }
     .question-link:disabled { opacity: .65; }
     .question-number { grid-column: 1; grid-row: 1; font: 700 clamp(1.5rem, 1.6vw, 1.875rem)/1 var(--sans); font-variant-numeric: tabular-nums; }
+    .session { --bookmark-color: #235c78; }
+    .session[data-exam="Link"] { --bookmark-color: #20652f; }
+    .question-link { overflow: clip; }
+    .question-link .question-number { position: relative; isolation: isolate; text-align: center; padding-inline: .15em; transition: color 250ms ease; }
+    .question-link .question-number::before {
+      content: ''; position: absolute; z-index: -1; inset: -.3em 0 -.48em;
+      background: var(--bookmark-color); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+      opacity: 0; transform: translateY(-125%); transition: transform 250ms ease-out, opacity 250ms ease;
+    }
+    .question-link[data-bookmarked="true"] .question-number { color: white; }
+    .question-link[data-bookmarked="true"] .question-number::before { opacity: 1; transform: translateY(0); }
+    .question-bookmark { display: flex; align-items: center; gap: .55em; margin: 8px 0 0 auto; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 3px; background: #37383b; color: white; font-size: .875rem; font-weight: 700; }
+    .question-bookmark[aria-pressed="true"] { background: var(--bookmark-color); }
+    .bookmark-icon { width: .8em; height: 1.1em; background: currentColor; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+    @media (prefers-reduced-motion: reduce) {
+      .question-link .question-number, .question-link .question-number::before { transition: none; }
+    }
     .question-meta { display: contents; }
     .question-points { grid-column: 2; grid-row: 1; white-space: nowrap; color: var(--subtle); font-size: .9375rem; }
     .question-answer { grid-column: 1 / 3; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.25; }
@@ -330,7 +347,7 @@
       <li>試験中にタブを閉じた場合、進行内容は保存されません。</li>
     </ul>
     <img class="rules-screen-guide" src="images/exam-screen-guide.png" width="1093" height="570" alt="試験画面の見方。左上に試験タイトル、右上に残り時間、中央に問題画像、下に解答欄、右側に問題一覧があります。">
-    <p class="rules-note">※問題をブックマークする機能とか、問題にお絵描きが出来る機能とかはありません。</p>
+    <p class="rules-note">※問題にお絵描きが出来る機能はありません。</p>
   </dialog>
   <main class="shell">
     <div id="home">
@@ -408,6 +425,9 @@
                 </fieldset>
                 <button type="button" class="primary" id="confirm-answer" disabled>解答する</button>
               </div>
+              <button type="button" class="question-bookmark" id="question-bookmark" aria-pressed="false">
+                <span class="bookmark-icon" aria-hidden="true"></span>ブックマーク
+              </button>
             </div>
           </div>
         </div>
@@ -865,6 +885,7 @@
     const answerChoices = get('answer-choices');
     let answerRadios = [];
     const answerLine = get('answer-line');
+    const bookmarkButton = get('question-bookmark');
     const answerButton = get('confirm-answer');
     const questionImage = get('question-image');
     const outgoingQuestionImage = get('outgoing-question-image');
@@ -1087,7 +1108,10 @@
 
     function updateQuestionList() {
       const { exam, index, answers } = attempt;
+      bookmarkButton.setAttribute('aria-pressed', String(attempt.bookmarks.has(index)));
       [...get('question-list').children].forEach((button, questionIndex) => {
+        const bookmarked = attempt.bookmarks.has(questionIndex);
+        button.setAttribute('data-bookmarked', String(bookmarked));
         const submitted = answers[questionIndex].trim();
         const [points, value, status] = button.children[1].children;
         const extensionState = attempt.extension?.solved[questionIndex] ? 'correct' : attempt.extension && submitted ? 'confirmed' : '';
@@ -1099,7 +1123,7 @@
         value.hidden = !submitted;
         const label = submitted ? ` 解答 ${submitted}` : '';
         const number = exam.questions[questionIndex].number ?? questionIndex + 1;
-        button.setAttribute('aria-label', `第${number}問 配点${points.textContent}${status.hidden ? '' : ` ${status.textContent}`}${label}`);
+        button.setAttribute('aria-label', `第${number}問 配点${points.textContent}${bookmarked ? ' ブックマーク済み' : ''}${status.hidden ? '' : ` ${status.textContent}`}${label}`);
         button.setAttribute('data-answered', String(Boolean(submitted)));
         button.setAttribute('aria-current', questionIndex === index ? 'step' : 'false');
         button.disabled = questionIndex !== index && !canMoveQuestion(questionIndex);
@@ -1118,7 +1142,7 @@
       const exam = exams[selected];
       if (exam.comingSoon || attempt) return;
       const seconds = exam.demoSeconds ?? exam.minutes * 60;
-      attempt = { exam, index: 0, answers: exam.questions.map(() => '') };
+      attempt = { exam, index: 0, bookmarks: new Set(), answers: exam.questions.map(() => '') };
       get('question-list').replaceChildren(...exam.questions.map((question, index) => {
         const button = document.createElement('button');
         const number = document.createElement('span');
@@ -1574,6 +1598,12 @@
 
     answer.addEventListener('input', handleAnswerInput);
     answerChoices.addEventListener('change', handleAnswerInput);
+    bookmarkButton.addEventListener('click', () => {
+      if (!attempt || quiz.hidden || get('session').inert) return;
+      const { bookmarks, index } = attempt;
+      if (!bookmarks.delete(index)) bookmarks.add(index);
+      updateQuestionList();
+    });
     answerButton.addEventListener('click', confirmOrResetAnswer);
     get('end-exam').addEventListener('click', () => {
       if (attempt?.extension && !quiz.hidden) {
