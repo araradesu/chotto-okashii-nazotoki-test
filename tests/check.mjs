@@ -62,7 +62,7 @@ window.localStorage = {
 };
 let now = 0;
 const context = vm.createContext({
-  document, window, performance: { now: () => now }, Date: { now: () => now }, clearInterval(id) { intervals.delete(id); }
+  document, window, URLSearchParams, performance: { now: () => now }, Date: { now: () => now }, clearInterval(id) { intervals.delete(id); }
 });
 vm.runInContext(html.match(/<script>([\s\S]+)<\/script>/)[1], context);
 const normalize = vm.runInContext('normalize', context);
@@ -514,7 +514,7 @@ assert.equal(get('answer-time').textContent, '1分30秒');
 get('return').emit('click');
 window.location = { search: '?exam=link' };
 const linkContext = vm.createContext({
-  document, window, performance: { now: () => now }, Date: { now: () => now },
+  document, window, URLSearchParams, performance: { now: () => now }, Date: { now: () => now },
   clearInterval(id) { intervals.delete(id); }
 });
 vm.runInContext(html.match(/<script>([\s\S]+)<\/script>/)[1], linkContext);

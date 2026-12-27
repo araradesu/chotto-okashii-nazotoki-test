@@ -4,7 +4,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
   <script type="text/javascript">
-    if (window.location.hostname === 'araradesu.github.io' &&
+    if (new URLSearchParams(window.location.search).get('pass') !== '1004' &&
+        window.location.hostname === 'araradesu.github.io' &&
         (window.location.pathname === '/chotto-okashii-nazotoki-test' ||
          window.location.pathname.startsWith('/chotto-okashii-nazotoki-test/'))) {
       window.location.replace('https://araradesu.github.io/chotto-okashii-nazotoki/rank-samples.html' + window.location.search + window.location.hash);
@@ -35,7 +36,12 @@
 </head>
 <body>
   <main>
-    <a href="./">← 試験一覧へ</a>
+    <a id="exam-list-link" href="./">← 試験一覧へ</a>
+    <script>
+      if (new URLSearchParams(window.location.search).get('pass') === '1004') {
+        document.getElementById('exam-list-link').href = './?pass=1004';
+      }
+    </script>
     <h1>Speed の級位カラー見本</h1>
     <ul class="samples">
       <li><div class="sample"><span class="rank-label" data-rank="１級" data-shine="true"><span class="rank-number">1</span><span class="rank-suffix">級</span></span></div><span class="range">100点</span></li>

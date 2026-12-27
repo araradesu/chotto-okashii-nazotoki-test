@@ -4,7 +4,8 @@
   <meta name="robots" content="noindex, nofollow">
   <meta charset="utf-8">
   <script type="text/javascript">
-    if (window.location.hostname === 'araradesu.github.io' &&
+    if (new URLSearchParams(window.location.search).get('pass') !== '1004' &&
+        window.location.hostname === 'araradesu.github.io' &&
         (window.location.pathname === '/chotto-okashii-nazotoki-test' ||
          window.location.pathname.startsWith('/chotto-okashii-nazotoki-test/'))) {
       window.location.replace('https://araradesu.github.io/chotto-okashii-nazotoki/' + window.location.search + window.location.hash);
@@ -836,7 +837,8 @@
       }
     ];
 
-    const linkPreview = window.location?.pathname?.startsWith('/chotto-okashii-nazotoki-test/') || window.location?.search === '?exam=link';
+    const requestedExam = new URLSearchParams(window.location?.search).get('exam');
+    const linkPreview = window.location?.pathname?.startsWith('/chotto-okashii-nazotoki-test/') || requestedExam === 'link';
     if (linkPreview) {
       const suppliedQuestions = [
         { points: 2, answers: ['かめ', '亀', '甕', '瓶', '洋犬'] },
@@ -957,7 +959,7 @@
       stage.append(card);
       return card;
     });
-    let selected = linkPreview && window.location?.search !== '?exam=speed' ? 1 : 0;
+    let selected = linkPreview && requestedExam !== 'speed' ? 1 : 0;
     let gesture;
     let attempt;
 
