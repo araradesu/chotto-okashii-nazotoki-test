@@ -1392,7 +1392,7 @@
       if (official) {
         const examName = attempt.exam.name;
         const opening = attempt.exam.shareOpening ?? `時間が短すぎる試験「${examName}」を受験した！`;
-        const shareBase = 'https://araradesu.github.io/chotto-okashii-nazotoki-test/';
+        const shareBase = 'https://araradesu.github.io/chotto-okashii-nazotoki/';
         const examSlug = examName.toLowerCase();
         const rankSlug = rank.normalize('NFKC').replace('準', 'pre-').replace('級', '');
         const postLink = (lines, page) => {

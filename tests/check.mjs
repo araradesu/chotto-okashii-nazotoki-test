@@ -319,7 +319,7 @@ assert.equal(participationUrl.searchParams.get('text'), `#ちょっとおかし�
 時間が短すぎる試験「Speed」を受験した！
 
 受験はコチラから↓
-https://araradesu.github.io/chotto-okashii-nazotoki-test/share/speed/participation.html`);
+https://araradesu.github.io/chotto-okashii-nazotoki/share/speed/participation.html`);
 assert.equal(get('share-result').hidden, false);
 const shareUrl = new URL(get('share-result').href);
 assert.equal(shareUrl.origin + shareUrl.pathname, 'https://twitter.com/intent/tweet');
@@ -331,7 +331,7 @@ assert.equal(shareUrl.searchParams.get('text'), `#ちょっとおかしい謎解
 【１級】認定！
 
 受験はコチラから↓
-https://araradesu.github.io/chotto-okashii-nazotoki-test/share/speed/1.html`);
+https://araradesu.github.io/chotto-okashii-nazotoki/share/speed/1.html`);
 assert.equal(get('rank-number').textContent, '1');
 assert.equal(get('rank-prefix').textContent, '');
 assert.equal(get('rank-label').dataset.rank, '１級');
